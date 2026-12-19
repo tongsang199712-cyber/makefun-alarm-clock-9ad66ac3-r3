@@ -16,13 +16,25 @@ def output_path():
     return os.path.join(out_dir, "entry.png")
 
 
+def load_artwork():
+    """Read the bundled artwork and confirm it is a real PNG."""
+    with open(ASSET, "rb") as src:
+        payload = src.read()
+    if payload[:8] != b"\x89PNG\r\n\x1a\n":
+        raise SystemExit("bundled artwork is not a PNG: " + ASSET)
+    return payload
+
+
 def main():
     dest = output_path()
     os.makedirs(os.path.dirname(dest), exist_ok=True)
-    with open(ASSET, "rb") as src:
-        payload = src.read()
+    payload = load_artwork()
     with open(dest, "wb") as dst:
         dst.write(payload)
+    with open(dest, "rb") as check:
+        if check.read() != payload:
+            raise SystemExit("delivered artwork differs from the bundled bytes")
+    print("wrote %s (%d bytes)" % (dest, len(payload)))
     return 0
 
 
